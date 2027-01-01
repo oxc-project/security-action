@@ -1,12 +1,6 @@
 name: security-action
 description: Run security checks
 
-inputs:
-  token:
-    description: GitHub token used by taiki-e/checkout-action
-    required: false
-    default: ${{ github.token }}
-
 runs:
   using: composite
   steps:
