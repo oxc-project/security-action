@@ -6,8 +6,11 @@ rules:
       # permission, before any secret is used. The workflow never checks out or runs
       # pull request code, and passes the branch name to scripts only through `env`.
       - monitor-oxc.yml
-      # Do not add oxc-project/oxc's triage.yml: anyone can comment on an issue, and the
-      # text can reach an AI agent with a shell in a job that holds secrets.
+      # oxc-project/oxc: anyone can trigger the `issue_comment` job, and the text reaches an
+      # AI agent with a shell. The agent's commands run in a container without secrets, in a
+      # job without a write token. A separate job applies the resulting patch from a clean
+      # checkout and never runs the agent or the patched code. Remove this entry if that changes.
+      - triage.yml
   secrets-outside-env:
     config:
       allow:
