@@ -68,7 +68,7 @@ runs:
     - uses: taiki-e/install-action@81b89d44df846439960c6ad4e5581e1a72ab5ba7 # v2.91.16
       if: ${{ steps.cargo_lock.outputs.changed == 'true' }}
       with:
-        tool: cargo-deny@0.20.2
+        tool: cargo-deny@0.22.3
 
     - name: Run cargo-deny
       if: ${{ steps.cargo_lock.outputs.changed == 'true' }}
