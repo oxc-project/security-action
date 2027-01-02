@@ -14,6 +14,15 @@ The zizmor check passes its bundled config file at `${{ github.action_path }}/zi
 
 ```yaml
 rules:
+  dangerous-triggers:
+    ignore:
+      # oxc-project/oxc: the `issue_comment` job only starts on an exact `/monitor-oxc run`
+      # comment on a pull request. Its first step fails unless the commenter has triage
+      # permission, before any secret is used. The workflow never checks out or runs
+      # pull request code, and passes the branch name to scripts only through `env`.
+      - monitor-oxc.yml
+      # Do not add oxc-project/oxc's triage.yml: anyone can comment on an issue, and the
+      # text can reach an AI agent with a shell in a job that holds secrets.
   secrets-outside-env:
     config:
       allow:
