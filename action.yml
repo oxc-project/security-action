@@ -3,14 +3,18 @@ description: Run security checks
 
 inputs:
   token:
-    description: GitHub token used by taiki-e/checkout-action
+    description: GitHub token for checkout and fetching the base commit
     required: false
     default: ${{ github.token }}
 
 runs:
   using: composite
   steps:
-    - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+    # Keep this commit pinned until a tagged release supports token authentication.
+    # The latest tag (v1.4.2) ignores the token input.
+    - uses: taiki-e/checkout-action@6b5ccc39bb0747abd3e7af741aa7237f44ac9101
+      with:
+        token: ${{ inputs.token }}
 
     - name: Detect Cargo.lock changes
       id: cargo_lock
@@ -31,7 +35,14 @@ runs:
           fi
 
           if [[ -n "${base_sha}" ]]; then
-            git fetch --no-tags --depth=1 origin "${base_sha}"
+            # checkout-action does not persist credentials for subsequent fetches.
+            helper='!f() {
+              if [ "$1" = get ]; then
+                printf "username=x-access-token\npassword=%s\n" "$GH_TOKEN"
+              fi
+            }; f'
+            git -c credential.helper= -c "credential.${GITHUB_SERVER_URL}.helper=${helper}" \
+              fetch --no-tags --depth=1 origin "${base_sha}"
             if ! git diff --quiet "${base_sha}" HEAD -- Cargo.lock; then
               changed=true
             fi
@@ -41,6 +52,7 @@ runs:
         echo "changed=${changed}" >> "${GITHUB_OUTPUT}"
         echo "Cargo.lock changed: ${changed}"
       env:
+        GH_TOKEN: ${{ inputs.token }}
         BEFORE_SHA: ${{ github.event.before }}
         EVENT_NAME: ${{ github.event_name }}
         PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
